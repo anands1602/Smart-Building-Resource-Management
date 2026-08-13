@@ -1,0 +1,288 @@
+<!doctype html>
+{% extends 'shopheader.html' %}
+{% load static %}
+
+<html lang="en">
+<head>
+</head>
+<body>
+
+{% block content %}
+<div class="container mt-5">
+    <!-- ===== LIST VIEW ===== -->
+    {% if not complaint %}
+
+            <p class="text-muted">View and manage complaints from your customers</p>
+        </div>
+        <div class="col-md-4 text-right">
+            <span class="badge badge-primary badge-lg">Total: {{ complaints|length }}</span>
+        </div>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="GET" class="form-inline">
+                <label class="mr-3">Filter by Status:</label>
+                <select name="status" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    {% for status_code, status_label in status_choices %}
+                        <option value="{{ status_code }}" {% if status_filter == status_code %}selected{% endif %}>
+                            {{ status_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    {% if complaints %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="bg-primary text-white">
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Email</th>
+                    <th>Shop</th>
+                    <th>Complaint</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in complaints %}
+                <tr>
+                    <td><strong>#{{ comp.id }}</strong></td>
+                    <td>{{ comp.Compl_date|date:"d-m-Y" }}</td>
+                    <td>{{ comp.Email }}</td>
+                    <td>
+                        {% if comp.Shop %}
+                            <span class="badge badge-info">{{ comp.Shop }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ comp.Complaints }}">
+                            {{ comp.Complaints|truncatewords:10 }}
+                        </small>
+                    </td>
+                    <td>
+                        {% if comp.Status == 'New' %}
+                            <span class="badge badge-danger">NEW</span>
+                        {% elif comp.Status == 'Read' %}
+                            <span class="badge badge-warning">Read</span>
+                        {% elif comp.Status == 'In Progress' %}
+                            <span class="badge badge-info">In Progress</span>
+                        {% elif comp.Status == 'Resolved' %}
+                            <span class="badge badge-success">Resolved</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <strong>No Complaints Found</strong>
+        <p class="mb-0">There are currently no complaints to display.</p>
+    </div>
+    {% endif %}
+
+    <!-- ===== DETAIL VIEW ===== -->
+    {% else %}
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Back Button -->
+            <a href="{% url 'complaint_list' %}" class="btn btn-secondary mb-4">
+                <i class="icon-arrow-left"></i> Back to Complaints
+            </a>
+
+            <!-- Complaint Details Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Complaint #{{ complaint.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Complaint Date</h6>
+                            <p><strong>{{ complaint.Compl_date|date:"d-m-Y" }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Status</h6>
+                            <p>
+                                {% if complaint.Status == 'New' %}
+                                    <span class="badge badge-danger">NEW</span>
+                                {% elif complaint.Status == 'Read' %}
+                                    <span class="badge badge-warning">Read</span>
+                                {% elif complaint.Status == 'In Progress' %}
+                                    <span class="badge badge-info">In Progress</span>
+                                {% elif complaint.Status == 'Resolved' %}
+                                    <span class="badge badge-success">Resolved</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Complainant Email</h6>
+                            <p><strong>{{ complaint.Email }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Shop</h6>
+                            <p>
+                                {% if complaint.Shop %}
+                                    <span class="badge badge-info">{{ complaint.Shop.Shop_name }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="text-muted">Complaint Message</h6>
+                    <div class="alert alert-light border" style="border-left: 4px solid #ffc107;">
+                        <p class="mb-0">{{ complaint.Complaints }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reply Section -->
+            {% if complaint.Status != 'Resolved' %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Reply to Complaint</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="reply"><strong>Your Reply</strong></label>
+                            <textarea
+                                class="form-control"
+                                id="reply"
+                                name="reply"
+                                rows="5"
+                                placeholder="Type your response to this complaint..."
+                                required
+                            ></textarea>
+                            <small class="form-text text-muted">
+                                Your reply will be marked and the complaint status will be set to Resolved.
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="icon-send"></i> Submit Reply
+                            </button>
+                            <a href="{% url 'complaint_list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- Already Replied -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Your Reply (Submitted)</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-muted">Reply Date: {{ complaint.Reply_date|date:"d-m-Y" }}</h6>
+                    <div class="alert alert-light border" style="border-left: 4px solid #28a745;">
+                        <p class="mb-0">{{ complaint.Reply }}</p>
+                    </div>
+                    <a href="{% url 'complaint_list' %}" class="btn btn-secondary mt-3">Back to Complaints</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0">Information</h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-muted">Complaint ID</h6>
+                    <p><code>#{{ complaint.id }}</code></p>
+
+                    <h6 class="text-muted">Submitted On</h6>
+                    <p>{{ complaint.Compl_date|date:"d-m-Y H:i" }}</p>
+
+                    {% if complaint.Reply %}
+                    <h6 class="text-muted">Replied On</h6>
+                    <p>{{ complaint.Reply_date|date:"d-m-Y H:i" }}</p>
+                    {% endif %}
+
+                    <h6 class="text-muted">Current Status</h6>
+                    <p>
+                        {% if complaint.Status == 'New' %}
+                            <span class="badge badge-danger">NEW</span>
+                        {% elif complaint.Status == 'Read' %}
+                            <span class="badge badge-warning">Read</span>
+                        {% elif complaint.Status == 'In Progress' %}
+                            <span class="badge badge-info">In Progress</span>
+                        {% elif complaint.Status == 'Resolved' %}
+                            <span class="badge badge-success">Resolved</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .badge-lg {
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .alert {
+        border-radius: 4px;
+    }
+
+    code {
+        background-color: #f4f4f4;
+        padding: 2px 6px;
+        border-radius: 3px;
+    }
+
+    textarea.form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+</style>
+{% endblock %}
+
+</body>
+
+</html>

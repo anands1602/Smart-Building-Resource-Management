@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 2rem;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirmation-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .success-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #d4edda;
+            margin: -40px auto 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .success-badge i {
+            font-size: 2.5rem;
+            color: #28a745;
+        }
+
+        .confirmation-title {
+            text-align: center;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .confirmation-message {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section-title {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 200px;
+        }
+
+        .detail-value {
+            color: #333;
+            text-align: right;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-box i {
+            color: #0066cc;
+            margin-right: 0.5rem;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+
+        .warning-box i {
+            color: #ffc107;
+            margin-right: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .btn-primary-custom {
+            background-color: #667eea;
+            border-color: #667eea;
+            color: white;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: #764ba2;
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-secondary-custom {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: white;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-secondary-custom:hover {
+            background-color: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+
+        .booking-number {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border: 2px dashed #667eea;
+        }
+
+        .booking-number-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-number-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            font-family: monospace;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-badge.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.cancelled {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-card-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-card-title i {
+            color: #667eea;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1rem;
+            padding-left: 30px;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #667eea;
+            border: 2px solid white;
+        }
+
+        .timeline-item:after {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 12px;
+            width: 2px;
+            height: 100%;
+            background-color: #e0e0e0;
+        }
+
+        .timeline-item:last-child:after {
+            display: none;
+        }
+
+        .timeline-item-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .timeline-item-desc {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .confirmation-card {
+                padding: 1.5rem;
+            }
+
+            .header-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group a {
+                width: 100%;
+            }
+
+            .detail-row {
+                flex-direction: column;
+            }
+
+            .detail-label {
+                margin-bottom: 0.25rem;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'userhome' %}">
+            <i class="bi bi-building"></i> Building Management
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'my_bookings' %}">My Bookings</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="header-section">
+    <div class="container">
+        <h1><i class="bi bi-check-circle"></i> Booking Confirmed</h1>
+        <p class="mb-0">Your shop booking request has been submitted successfully</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="confirmation-card">
+                <!-- Success Badge -->
+                <div class="success-badge">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <!-- Confirmation Title and Message -->
+                <div class="confirmation-title">Thank You!</div>
+                <div class="confirmation-message">
+                    Your shop booking request has been successfully submitted. We have received your information and our team will review it shortly. You will receive a confirmation email within 24-48 hours.
+                </div>
+
+                <!-- Booking Reference Number -->
+                <div class="booking-number">
+                    <div class="booking-number-label">Booking Reference Number</div>
+                    <div class="booking-number-value">#BK{{ booking.id }}-{{ booking.created_at|date:"Ymd" }}</div>
+                </div>
+
+                <!-- Important Information -->
+                <div class="info-box">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Important:</strong> Keep your booking reference number safe. You will need it to track your booking status and communicate with our team.
+                </div>
+
+                <!-- Shop Details Section -->
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="bi bi-shop"></i> Shop Details</div>
+                    <div class="detail-row">
+                        <div class="detail-label">Shop Number</div>
+                        <div class="detail-value"><strong>#{{ booking.Shop.Shop_no }}</strong></div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Shop Holder</div>
+                        <div class="detail-value">{{ booking.Shop.Shop_holder_name }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Business Type</div>
+                        <div class="detail-value">{{ booking.Shop.Shop_business }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Floor</div>
+                        <div class="detail-value">{{ booking.Shop.Floor_no }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Area</div>
+                        <div class="detail-value">{{ booking.Shop.Shop_area }} (Carpet: {{ booking.Shop.Carpet_area }})</div>
+                    </div>
+                    {% if booking.Shop.Is_rent %}
+                        <div class="detail-row">
+                            <div class="detail-label">Monthly Rent</div>
+                            <div class="detail-value" style="color: #28a745; font-weight: bold;">₹{{ booking.Shop.Average_rent }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Booking Information Section -->
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="bi bi-calendar-check"></i> Booking Information</div>
+                    <div class="detail-row">
+                        <div class="detail-label">Expected Start Date</div>
+                        <div class="detail-value">{{ booking.Expected_start_date|date:"d M, Y" }}</div>
+                    </div>
+                    {% if booking.Expected_end_date %}
+                        <div class="detail-row">
+                            <div class="detail-label">Expected End Date</div>
+                            <div class="detail-value">{{ booking.Expected_end_date|date:"d M, Y" }}</div>
+                        </div>
+                    {% endif %}
+                    <div class="detail-row">
+                        <div class="detail-label">Number of Employees</div>
+                        <div class="detail-value">{{ booking.Number_of_employees }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">
+                            <span class="status-badge {{ booking.Status }}">
+                                {{ booking.get_Status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submitted Information Section -->
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="bi bi-person-check"></i> Submitted Information</div>
+                    <div class="detail-row">
+                        <div class="detail-label">Full Name</div>
+                        <div class="detail-value">{{ booking.Full_name }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value">
+                            <a href="mailto:{{ booking.Email }}" style="color: #667eea;">{{ booking.Email }}</a>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Contact Number</div>
+                        <div class="detail-value">
+                            <a href="tel:{{ booking.Contact_no }}" style="color: #667eea;">{{ booking.Contact_no }}</a>
+                        </div>
+                    </div>
+                    {% if booking.Company_name %}
+                        <div class="detail-row">
+                            <div class="detail-label">Company Name</div>
+                            <div class="detail-value">{{ booking.Company_name }}</div>
+                        </div>
+                    {% endif %}
+                    <div class="detail-row">
+                        <div class="detail-label">Business Type</div>
+                        <div class="detail-value">{{ booking.Business_type }}</div>
+                    </div>
+                </div>
+
+                <!-- Building Details Section -->
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="bi bi-building"></i> Building Details</div>
+                    <div class="detail-row">
+                        <div class="detail-label">Building Name</div>
+                        <div class="detail-value">{{ booking.Building.Building_name }}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Address</div>
+                        <div class="detail-value">{{ booking.Building.Building_address }}</div>
+                    </div>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="warning-box">
+                    <i class="bi bi-bell"></i>
+                    <strong>What Happens Next?</strong>
+                    <ul class="mb-0 mt-2" style="padding-left: 1.5rem;">
+                        <li>Our team will review your booking request within 24-48 hours</li>
+                        <li>We will send you a confirmation email at {{ booking.Email }}</li>
+                        <li>You can check your booking status anytime in "My Bookings"</li>
+                        <li>If approved, we will provide further details and next steps</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <a href="{% url 'my_bookings' %}" class="btn-primary-custom">
+                        <i class="bi bi-list-check"></i> View My Bookings
+                    </a>
+                    <a href="{% url 'Client_Building_View' %}" class="btn-secondary-custom">
+                        <i class="bi bi-arrow-left"></i> Back to Buildings
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-hourglass-split"></i> Current Status
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-item-label">Request Submitted</div>
+                        <div class="timeline-item-desc">{{ booking.created_at|date:"d M, Y H:i" }}</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item-label">Under Review</div>
+                        <div class="timeline-item-desc">Our team is reviewing your request</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item-label">Confirmation</div>
+                        <div class="timeline-item-desc">You will receive a confirmation email</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-telephone"></i> Need Help?
+                </div>
+                <p>If you have any questions about your booking, please contact our support team:</p>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-envelope"></i> <strong>Email:</strong> support@buildingmgmt.com</li>
+                    <li><i class="bi bi-telephone"></i> <strong>Phone:</strong> +91-XXXX-XXXX-XXXX</li>
+                </ul>
+            </div>
+
+            <!-- Booking Details Card -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-ticket-detailed"></i> Booking Details
+                </div>
+                <div class="detail-row" style="border: none;">
+                    <div class="detail-label" style="min-width: auto;">Booking ID:</div>
+                    <div class="detail-value">{{ booking.id }}</div>
+                </div>
+                <div class="detail-row" style="border: none;">
+                    <div class="detail-label" style="min-width: auto;">Submitted:</div>
+                    <div class="detail-value">{{ booking.created_at|date:"d M, Y" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+    <div class="container text-center text-muted">
+        <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

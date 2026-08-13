@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+
+{% extends "adminheader.html" %}
+{% load static %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════ */
+        /* PAGE HEADER */
+        /* ═══════════════════════════════════════════════════════════════ */
+
+        .page-header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0 0 10px 0;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════ */
+        /* LIST VIEW */
+        /* ═══════════════════════════════════════════════════════════════ */
+
+        .list-view {
+            display: block;
+        }
+
+        .list-view.hidden {
+            display: none;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #dee2e6;
+            background: white;
+            color: var(--dark);
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .complaints-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+            cursor: pointer;
+        }
+
+        .complaint-id {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .user-email {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .complaint-text {
+            color: #6b7280;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            max-width: 300px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-new {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-read {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-in-progress {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .complaint-date {
+            font-size: 13px;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            background: none;
+            padding: 0;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════ */
+        /* DETAIL VIEW */
+        /* ═══════════════════════════════════════════════════════════════ */
+
+        .detail-view {
+            display: none;
+        }
+
+        .detail-view.active {
+            display: block;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+
+        .back-link:hover {
+            opacity: 0.8;
+        }
+
+        .complaint-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .card-section {
+            padding: 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: var(--dark);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .complaint-description {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            line-height: 1.6;
+            color: #4b5563;
+            margin: 15px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .shop-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .shop-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .shop-details {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .user-card {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin: 15px 0;
+        }
+
+        .user-name-detail {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .user-email-detail {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .status-update-form {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .status-update-form label {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .status-update-form select {
+            width: 100%;
+            padding: 10px;
+            border: 1.5px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .status-update-form select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-update {
+            background: var(--primary);
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-update:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .reply-box {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            margin: 15px 0;
+        }
+
+        .reply-date {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .reply-text {
+            color: #4b5563;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .no-reply {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .footer-info {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════ */
+        /* RESPONSIVE */
+        /* ═══════════════════════════════════════════════════════════════ */
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .page-header h2 {
+                font-size: 22px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .complaint-text {
+                max-width: 150px;
+            }
+
+            .card-section {
+                padding: 20px;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════ */
+        /* ALERTS */
+        /* ═══════════════════════════════════════════════════════════════ */
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #0c4a6e;
+            border: 1px solid #bfdbfe;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- LIST VIEW -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="list-view" id="listView">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2>📋 Complaints Management</h2>
+            <p>View and manage all complaints from users</p>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ complaints|length }}</div>
+                    <div class="stat-label">Total Complaints</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <div class="stat-number" id="newCount">0</div>
+                    <div class="stat-label">New Complaints</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="stat-number" id="resolvedCount">0</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="?status=all" class="filter-btn {% if status_filter == 'all' %}active{% endif %}" onclick="filterStatus('all'); return false;">All</a>
+            <a href="?status=New" class="filter-btn {% if status_filter == 'New' %}active{% endif %}" onclick="filterStatus('New'); return false;">🔴 New</a>
+            <a href="?status=Read" class="filter-btn {% if status_filter == 'Read' %}active{% endif %}" onclick="filterStatus('Read'); return false;">📖 Read</a>
+            <a href="?status=In+Progress" class="filter-btn {% if status_filter == 'In Progress' %}active{% endif %}" onclick="filterStatus('In Progress'); return false;">⏳ In Progress</a>
+            <a href="?status=Resolved" class="filter-btn {% if status_filter == 'Resolved' %}active{% endif %}" onclick="filterStatus('Resolved'); return false;">✅ Resolved</a>
+        </div>
+
+        <!-- Complaints Table -->
+        {% if complaints %}
+            <div class="complaints-table">
+                <table id="complaintsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Complaint</th>
+                            <th>Shop</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr class="complaint-row" data-id="{{ complaint.id }}" data-status="{{ complaint.Status }}">
+                                <td><span class="complaint-id">#{{ complaint.id }}</span></td>
+                                <td>
+                                    <div class="user-info">
+                                        <span class="user-name">
+                                            {% if complaint.User %}
+                                                {{ complaint.User.FirstName }} {{ complaint.User.LastName }}
+                                            {% else %}
+                                                Anonymous
+                                            {% endif %}
+                                        </span>
+                                        <span class="user-email">{{ complaint.Email }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="complaint-text">{{ complaint.Complaints }}</div>
+                                </td>
+                                <td>
+                                    {% if complaint.Shop %}
+                                        <strong>Shop #{{ complaint.Shop.Shop_no }}</strong><br>
+                                        <small>{{ complaint.Shop.Shop_holder_name }}</small>
+                                    {% else %}
+                                        <span style="color: #9ca3af;">Not specified</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="complaint-date">{{ complaint.Compl_date|date:"M d, Y" }}</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="showComplaintDetail({{ complaint.id }}, event)" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No Complaints Found</h3>
+                <p>There are no complaints matching the current filter.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- DETAIL VIEW -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="detail-view" id="detailView">
+        <!-- Back Link -->
+        <a onclick="backToList()" class="back-link">
+            <i class="bi bi-chevron-left"></i> Back to Complaints
+        </a>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div id="messagesContainer">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Complaint Details Card -->
+        <div class="complaint-card">
+            <!-- User Information Section -->
+            <div class="card-section">
+                <h3 class="section-title">
+                    <i class="bi bi-person-circle text-primary"></i> Complainant Information
+                </h3>
+                <div id="userCardDetail"></div>
+            </div>
+
+            <!-- Complaint Information Section -->
+            <div class="card-section">
+                <h3 class="section-title">
+                    <i class="bi bi-chat-left-text text-primary"></i> Complaint Details
+                </h3>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Status</span>
+                        <span class="status-badge" id="complaintStatus"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Date Filed</span>
+                        <span class="info-value" id="complaintDate"></span>
+                    </div>
+                </div>
+
+                <div class="info-grid" style="margin-top: 20px;">
+                    <div class="info-item">
+                        <span class="info-label">Related Shop</span>
+                        <div id="shopCardDetail"></div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 25px; color: var(--dark); font-weight: 600;">Complaint Description</h4>
+                <div class="complaint-description" id="complaintText"></div>
+            </div>
+
+            <!-- Status Update Section -->
+            <div class="card-section">
+                <h3 class="section-title">
+                    <i class="bi bi-pencil-square text-primary"></i> Update Status
+                </h3>
+
+                <form method="post" id="statusForm">
+                    {% csrf_token %}
+                    <div class="status-update-form">
+                        <label for="status-select">Select New Status:</label>
+                        <select id="status-select" name="status" required>
+                            <option value="">-- Choose Status --</option>
+                            {% for status in statuses %}
+                                <option value="{{ status }}">
+                                    {% if status == 'New' %}
+                                        🔴 New
+                                    {% elif status == 'Read' %}
+                                        📖 Read
+                                    {% elif status == 'In Progress' %}
+                                        ⏳ In Progress
+                                    {% elif status == 'Resolved' %}
+                                        ✅ Resolved
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-update">
+                            <i class="bi bi-check-circle me-2"></i> Update Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Reply Section -->
+            <div class="card-section">
+                <h3 class="section-title">
+                    <i class="bi bi-chat-left-quote text-primary"></i> Shop Admin Reply
+                </h3>
+
+                <div id="replyCardDetail"></div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="footer-info">
+            <i class="bi bi-shield-check me-2"></i>
+            Complaint ID: <strong id="footerComplaintId"></strong> |
+            Submitted: <strong id="footerComplaintDate"></strong>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Complaint data for detail view
+    const complaintsData = {
+        {% for complaint in complaints %}
+        {{ complaint.id }}: {
+            id: {{ complaint.id }},
+            user: {
+                name: "{% if complaint.User %}{{ complaint.User.FirstName }} {{ complaint.User.LastName }}{% else %}Anonymous{% endif %}",
+                email: "{{ complaint.Email }}"
+            },
+            complaints: `{{ complaint.Complaints|escapejs }}`,
+            status: "{{ complaint.Status }}",
+            complDate: "{{ complaint.Compl_date|date:'M d, Y' }}",
+            shop: {
+                exists: {% if complaint.Shop %}true{% else %}false{% endif %},
+                {% if complaint.Shop %}
+                no: {{ complaint.Shop.Shop_no }},
+                holder: "{{ complaint.Shop.Shop_holder_name }}",
+                business: "{{ complaint.Shop.Shop_business }}",
+                {% if complaint.Shop.Building %}
+                building: "{{ complaint.Shop.Building.Building_name }}"
+                {% else %}
+                building: null
+                {% endif %}
+                {% endif %}
+            },
+            reply: "{{ complaint.Reply|default:''|escapejs }}",
+            replyDate: "{{ complaint.Reply_date|date:'M d, Y'|default:'' }}"
+        },
+        {% endfor %}
+    };
+
+    function updateStats() {
+        const rows = document.querySelectorAll('.complaint-row');
+        let newCount = 0, resolvedCount = 0;
+
+        rows.forEach(row => {
+            if (row.dataset.status === 'New') newCount++;
+            if (row.dataset.status === 'Resolved') resolvedCount++;
+        });
+
+        document.getElementById('newCount').textContent = newCount;
+        document.getElementById('resolvedCount').textContent = resolvedCount;
+    }
+
+    function showComplaintDetail(complaintId, event) {
+        event.preventDefault();
+        const complaint = complaintsData[complaintId];
+        if (!complaint) return;
+
+        // Update detail view
+        document.getElementById('complaintStatus').textContent = complaint.status;
+        document.getElementById('complaintStatus').className = `status-badge status-${complaint.status.toLowerCase().replace(' ', '-')}`;
+        document.getElementById('complaintDate').textContent = complaint.complDate;
+        document.getElementById('complaintText').textContent = complaint.complaints;
+        document.getElementById('footerComplaintId').textContent = `#${complaint.id}`;
+        document.getElementById('footerComplaintDate').textContent = complaint.complDate;
+
+        // User card
+        const userCard = `
+            <div class="user-card">
+                <div class="user-name-detail">${complaint.user.name}</div>
+                <div class="user-email-detail">${complaint.user.email}</div>
+            </div>
+        `;
+        document.getElementById('userCardDetail').innerHTML = userCard;
+
+        // Shop card
+        let shopHtml = '';
+        if (complaint.shop.exists) {
+            shopHtml = `
+                <div class="shop-card">
+                    <div class="shop-title">Shop #${complaint.shop.no}</div>
+                    <div class="shop-details">
+                        <div><strong>Holder:</strong> ${complaint.shop.holder}</div>
+                        <div><strong>Business:</strong> ${complaint.shop.business}</div>
+                        ${complaint.shop.building ? `<div><strong>Building:</strong> ${complaint.shop.building}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        } else {
+            shopHtml = '<span style="color: #9ca3af;">Shop not specified</span>';
+        }
+        document.getElementById('shopCardDetail').innerHTML = shopHtml;
+
+        // Reply card
+        let replyHtml = '';
+        if (complaint.reply) {
+            replyHtml = `
+                <div class="reply-box">
+                    <div class="reply-date"><strong>Replied on:</strong> ${complaint.replyDate}</div>
+                    <div class="reply-text">${complaint.reply}</div>
+                </div>
+            `;
+        } else {
+            replyHtml = `
+                <div class="reply-box">
+                    <div class="no-reply">
+                        <i class="bi bi-info-circle me-2"></i> No reply from shop admin yet.
+                    </div>
+                </div>
+            `;
+        }
+        document.getElementById('replyCardDetail').innerHTML = replyHtml;
+
+        // Update form
+        document.getElementById('status-select').value = complaint.status;
+        document.getElementById('statusForm').action = '{% url "complaint_detail" 0 %}'.replace('0', complaintId);
+
+        // Show detail view
+        document.getElementById('listView').classList.add('hidden');
+        document.getElementById('detailView').classList.add('active');
+    }
+
+    function backToList() {
+        document.getElementById('listView').classList.remove('hidden');
+        document.getElementById('detailView').classList.remove('active');
+    }
+
+    function filterStatus(status) {
+        const rows = document.querySelectorAll('.complaint-row');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (status === 'all') {
+            rows.forEach(row => row.style.display = 'table-row');
+        } else {
+            rows.forEach(row => {
+                row.style.display = row.dataset.status === status ? 'table-row' : 'none';
+            });
+        }
+    }
+
+    // Initialize stats on page load
+    document.addEventListener('DOMContentLoaded', updateStats);
+
+    // Handle form submission
+    document.getElementById('statusForm').addEventListener('submit', function(e) {
+        // Form will submit normally via POST
+    });
+</script>
+
+</body>
+</html>
+{% endblock %}
+

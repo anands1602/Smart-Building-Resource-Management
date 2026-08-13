@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+{% extends 'shopheader.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Bookings Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 2rem;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .stats-card h6 {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card .count {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .filter-section h6 {
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .booking-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .booking-table table {
+            margin-bottom: 0;
+        }
+
+        .booking-table thead {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .booking-table th {
+            font-weight: 600;
+            color: #333;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .booking-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.cancelled {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .btn-action {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.85rem;
+            margin: 0.2rem;
+        }
+
+        .btn-sm-approve {
+            background-color: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .btn-sm-approve:hover {
+            background-color: #218838;
+            color: white;
+        }
+
+        .btn-sm-reject {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm-reject:hover {
+            background-color: #c82333;
+            color: white;
+        }
+
+        .btn-sm-view {
+            background-color: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .btn-sm-view:hover {
+            background-color: #764ba2;
+            color: white;
+        }
+
+        .checkbox-bulk {
+            cursor: pointer;
+        }
+
+        .bulk-actions {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .bulk-actions.show {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .booking-table {
+                font-size: 0.9rem;
+            }
+
+            .booking-table th,
+            .booking-table td {
+                padding: 0.75rem;
+            }
+
+            .btn-action {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'shophome' %}">
+            <i class="bi bi-building"></i> Building Management
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'shophome' %}">Dashboard</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Header -->
+<div class="header-section">
+    <div class="container-fluid">
+        <h1><i class="bi bi-clipboard-check"></i> Shop Bookings Management</h1>
+        <p class="mb-0">Review and manage shop booking requests</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container-fluid">
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-2 col-sm-4 col-6">
+            <div class="stats-card">
+                <h6>Total Bookings</h6>
+                <div class="count">{{ stats.total }}</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <div class="stats-card" style="border-top: 3px solid #ffc107;">
+                <h6>Pending</h6>
+                <div class="count" style="color: #ffc107;">{{ stats.pending }}</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <div class="stats-card" style="border-top: 3px solid #28a745;">
+                <h6>Approved</h6>
+                <div class="count" style="color: #28a745;">{{ stats.approved }}</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <div class="stats-card" style="border-top: 3px solid #dc3545;">
+                <h6>Rejected</h6>
+                <div class="count" style="color: #dc3545;">{{ stats.rejected }}</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4 col-6">
+            <div class="stats-card" style="border-top: 3px solid #6c757d;">
+                <h6>Cancelled</h6>
+                <div class="count" style="color: #6c757d;">{{ stats.cancelled }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <h6><i class="bi bi-funnel"></i> Filters</h6>
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="building" class="form-select">
+                    <option value="all" {% if building_filter == 'all' %}selected{% endif %}>All Buildings</option>
+                    {% for building in buildings %}
+                        <option value="{{ building.id }}" {% if building_filter == building.id|stringformat:'s' %}selected{% endif %}>{{ building.Building_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by name, email, or phone..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bookings Table -->
+    {% if bookings %}
+        <div class="booking-table">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;"><input type="checkbox" id="selectAll" class="form-check-input checkbox-bulk"></th>
+                        <th>Booking ID</th>
+                        <th>Customer Name</th>
+                        <th>Shop</th>
+                        <th>Business Type</th>
+                        <th>Start Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input checkbox-bulk" value="{{ booking.id }}"></td>
+                            <td><strong>#BK{{ booking.id }}-{{ booking.created_at|date:'Ymd' }}</strong></td>
+                            <td>{{ booking.Full_name }}</td>
+                            <td>Shop #{{ booking.Shop.Shop_no }} ({{ booking.Building.Building_name }})</td>
+                            <td>{{ booking.Business_type }}</td>
+                            <td>{{ booking.Expected_start_date|date:'d M, Y' }}</td>
+                            <td><span class="status-badge {{ booking.Status }}">{{ booking.get_Status_display }}</span></td>
+                            <td>
+                                <a href="{% url 'shopbooking_detail' booking.id %}" class="btn btn-sm btn-sm-view btn-action"><i class="bi bi-eye"></i> View</a>
+                                {% if booking.Status == 'pending' %}
+                                    <a href="{% url 'shopbooking_approve' booking.id %}" class="btn btn-sm btn-sm-approve btn-action"><i class="bi bi-check"></i> Approve</a>
+                                    <a href="{% url 'shopbooking_reject' booking.id %}" class="btn btn-sm btn-sm-reject btn-action"><i class="bi bi-x"></i> Reject</a>
+                                {% elif booking.Status in 'approved,pending' %}
+                                    <a href="{% url 'shopbooking_cancel' booking.id %}" class="btn btn-sm btn-warning btn-action"><i class="bi bi-slash-circle"></i> Cancel</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="booking-table">
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+                <h5>No Bookings Found</h5>
+                <p>No shop bookings match your filters.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+    <div class="container-fluid text-center text-muted">
+        <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Select/Deselect all checkboxes
+    document.getElementById('selectAll').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.checkbox-bulk[value]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+</script>
+{% endblock %}
+</body>
+</html>
+

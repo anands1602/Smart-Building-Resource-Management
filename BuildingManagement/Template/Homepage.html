@@ -1,0 +1,402 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <title>Smart Building - Resource Management</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link href="https://fonts.googleapis.com/css?family=Work+Sans:400,500,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'fonts/icomoon/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/bootstrap-datepicker.css' %}">
+  <link rel="stylesheet" href="{% static 'css/jquery.fancybox.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/owl.theme.default.min.css' %}">
+  <link rel="stylesheet" href="{% static 'fonts/flaticon/font/flaticon.css' %}">
+  <link rel="stylesheet" href="{% static 'css/aos.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+.nav-link {
+  transition: all 0.3s ease;
+  font-size: 16px;
+  color: #000;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+background-color: rgba(25, 25, 112, 0.5);  font-size: 18px;
+  font-weight: bold;
+  border-radius: 4px;
+}
+.nav-link:hover {
+  line-height: 1.0; /* tighter vertical spacing */
+}
+
+
+    body {
+      background: #0b0f19;
+      color: #e9edf5;
+    }
+
+    .hero-home {
+      min-height: 100vh;
+      background: linear-gradient(rgba(6, 11, 23, 0.75), rgba(6, 11, 23, 0.85)),
+        url("{% static 'images/hero_2.jpg' %}") center center / cover no-repeat;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding-top: 90px;
+    }
+
+    .hero-content h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .hero-content p {
+      font-size: 1.05rem;
+      color: #d9dfeb;
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+
+    .btn-hero {
+      background: #00c2ff;
+      border: none;
+      color: #04121d;
+      font-weight: 700;
+      border-radius: 30px;
+      padding: 12px 26px;
+      margin-right: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-hero:hover {
+      background: #58d7ff;
+      color: #04121d;
+    }
+
+    .btn-hero-outline {
+      border: 1px solid #b8c2d6;
+      color: #ffffff;
+      border-radius: 30px;
+      padding: 12px 26px;
+      font-weight: 600;
+      background: transparent;
+    }
+
+    .btn-hero-outline:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .feature-section {
+      padding: 80px 0;
+      background: #0e1422;
+    }
+
+    .feature-card {
+      background: #131c2f;
+      border: 1px solid #1d2a44;
+      border-radius: 14px;
+      padding: 28px 22px;
+      height: 100%;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .feature-card h4 {
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      color: #c9d2e3;
+      margin-bottom: 0;
+    }
+
+    .site-footer {
+      background: #080c16;
+      color: #aeb8ca;
+      border-top: 1px solid #1b2438;
+    }
+
+    .site-footer a {
+      color: #d8e6ff;
+    }
+
+    .ad-carousel-wrap {
+      position: relative;
+      padding: 0 60px;
+    }
+
+    .ad-card {
+      background: #131c2f;
+      border: 1px solid #1d2a44;
+      border-radius: 14px;
+      padding: 16px;
+      height: 100%;
+    }
+
+    .ad-image {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #273656;
+      background: #0b0f19;
+      margin-bottom: 12px;
+    }
+
+    .ad-title {
+      color: #fff;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .ad-meta {
+      color: #c9d2e3;
+      font-size: 0.95rem;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .ad-control {
+      width: 42px;
+      height: 42px;
+      top: 95px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid #2f4269;
+      z-index: 5;
+    }
+
+    .ad-control:hover {
+      background: rgba(0, 194, 255, 0.28);
+    }
+
+    .carousel-control-prev.ad-control {
+      left: -8px;
+    }
+
+    .carousel-control-next.ad-control {
+      right: -8px;
+    }
+
+    .ad-empty {
+      color: #d9dfeb;
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content h1 {
+        font-size: 2rem;
+      }
+
+      .hero-home {
+        padding-top: 110px;
+      }
+
+      .btn-hero,
+      .btn-hero-outline {
+        margin-bottom: 10px;
+        display: inline-block;
+      }
+
+      .ad-carousel-wrap {
+        padding: 0 8px;
+      }
+
+      .ad-image {
+        height: 170px;
+      }
+
+      .ad-control {
+        width: 34px;
+        height: 34px;
+        top: 85px;
+      }
+
+      .carousel-control-prev.ad-control {
+        left: -4px;
+      }
+
+      .carousel-control-next.ad-control {
+        right: -4px;
+      }
+    }
+  </style>
+</head>
+
+<body data-spy="scroll" data-target=".site-navbar-target" data-offset="300">
+  <div class="site-wrap" id="home-section">
+
+    <div class="site-mobile-menu site-navbar-target">
+      <div class="site-mobile-menu-header">
+        <div class="site-mobile-menu-close mt-3">
+          <span class="icon-close2 js-menu-toggle"></span>
+        </div>
+      </div>
+      <div class="site-mobile-menu-body"></div>
+    </div>
+
+
+
+    <header class="site-navbar site-navbar-target" role="banner">
+      <div class="container">
+        <div class="row align-items-center position-relative">
+
+          <div class="col-4">
+            <div class="site-logo">
+              <a href="#home-section">Smart Building</a>
+            </div>
+          </div>
+
+          <div class="col-8 text-right">
+            <span class="d-inline-block d-lg-none">
+              <a href="#" class="text-white site-menu-toggle js-menu-toggle py-5"><span class="icon-menu h3 text-white"></span></a>
+            </span>
+
+            {% include 'userNavbar.html' %}
+          </div>
+
+
+
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-home">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-8 hero-content" data-aos="fade-up">
+            <h1>Manage Buildings, Shops, and Bookings in One Smart Platform</h1>
+            <p>
+              A modern building management experience to handle shop advertisements, approvals,
+              and tenant operations with transparency and control.
+            </p>
+            <a href="{% url 'Client_Building_View' %}" class="btn btn-hero">Get Started</a>
+            <a href="#features" class="btn btn-hero-outline">Explore Ads</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-section" id="features">
+      <div class="container">
+        <div class="row mb-4">
+          <div class="col-lg-8">
+            <h2 class="text-white">Advertisement</h2>
+          </div>
+        </div>
+
+        {% if list %}
+        <div class="ad-carousel-wrap" data-aos="fade-up" data-aos-delay="25">
+          <div id="advertisementCarousel" class="carousel slide" data-ride="carousel" data-interval="4500">
+            <div class="carousel-inner">
+              {% for adv in list %}
+                {% if forloop.counter0|divisibleby:3 %}
+                  <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="row">
+                {% endif %}
+
+                <div class="col-md-4 mb-4">
+                  <div class="ad-card">
+                    {% if adv.Image1 %}
+                      <img src="{{ adv.Image1.url }}" class="ad-image" alt="{{ adv.Advertise_name }}">
+                    {% else %}
+                      <div class="ad-image d-flex align-items-center justify-content-center text-light">No Image</div>
+                    {% endif %}
+                    <h4 class="ad-title">{{ adv.Advertise_name }}</h4>
+                    <p class="ad-meta">{{ adv.Advertise_description }}<br>{{ adv.Start_date|date:"Y-m-d" }} - {{ adv.End_date|date:"Y-m-d" }}</p>
+                  </div>
+                </div>
+
+                {% if forloop.counter|divisibleby:3 or forloop.last %}
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+
+            {% if list|length > 3 %}
+              <a class="carousel-control-prev ad-control" href="#advertisementCarousel" role="button" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="sr-only">Previous</span>
+              </a>
+              <a class="carousel-control-next ad-control" href="#advertisementCarousel" role="button" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="sr-only">Next</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+          <p class="ad-empty">No advertisements available right now.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row pt-4 pb-4">
+          <div class="col-md-8">
+            <h2 class="footer-heading mb-2">Smart Building Resource Management</h2>
+            <p class="mb-0">Designed for efficient operations and reliable advertisement governance.</p>
+          </div>
+          <div class="col-md-4 text-md-right mt-3 mt-md-0">
+            <a href="/login/" class="btn btn-hero">Login</a>
+              {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+          </div>
+        </div>
+        <div class="row pt-3 border-top" style="border-color:#1b2438 !important;">
+          <div class="col-md-12 text-center">
+            <p class="mb-2">Copyright &copy;<script>
+                document.write(new Date().getFullYear());
+              </script> All rights reserved.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
+  <script src="{% static 'js/popper.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/owl.carousel.min.js' %}"></script>
+  <script src="{% static 'js/jquery.sticky.js' %}"></script>
+  <script src="{% static 'js/jquery.waypoints.min.js' %}"></script>
+  <script src="{% static 'js/jquery.animateNumber.min.js' %}"></script>
+  <script src="{% static 'js/jquery.fancybox.min.js' %}"></script>
+  <script src="{% static 'js/jquery.easing.1.3.js' %}"></script>
+  <script src="{% static 'js/bootstrap-datepicker.min.js' %}"></script>
+  <script src="{% static 'js/aos.js' %}"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>

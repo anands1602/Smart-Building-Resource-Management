@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+{% extends "adminheader.html" %}
+{% load static %}
+
+{% block content %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertisement Approval</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0 0 10px 0;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .ad-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .ad-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            overflow: hidden;
+        }
+
+        .ad-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ad-content {
+            padding: 20px;
+        }
+
+        .ad-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .ad-description {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ad-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .meta-item {
+            background: var(--light);
+            padding: 6px 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .ad-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ad-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-approve:hover:not(:disabled) {
+            background: #059669;
+            transform: scale(1.02);
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-reject:hover:not(:disabled) {
+            background: #dc2626;
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .filter-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .ads-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                padding: 20px;
+            }
+
+            .page-header h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2>📢 Advertisement Approval Management</h2>
+        <p>Review and manage advertisement requests from shop admins</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-btn active" onclick="filterByStatus('all')">All Advertisements</button>
+        <button class="filter-btn" onclick="filterByStatus('pending')">⏳ Pending</button>
+        <button class="filter-btn" onclick="filterByStatus('approved')">✅ Approved</button>
+        <button class="filter-btn" onclick="filterByStatus('rejected')">❌ Rejected</button>
+    </div>
+
+    <!-- Advertisements Grid -->
+    {% if list %}
+        <div class="ads-grid" id="ads-container">
+            {% for ad in list %}
+                <div class="ad-card" data-status="{{ ad.Approval_status }}">
+                    <!-- Image Section -->
+                    <div class="ad-image">
+                        {% if ad.Image1 %}
+                            <img src="{{ ad.Image1.url }}" alt="{{ ad.Advertise_name }}">
+                        {% else %}
+                            <span>📸 No Image</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Content Section -->
+                    <div class="ad-content">
+                        <h3 class="ad-title">{{ ad.Advertise_name }}</h3>
+                        <p class="ad-description">{{ ad.Advertise_description }}</p>
+
+                        <!-- Status Badge -->
+                        <div class="ad-status {% if ad.Approval_status == 'approved' %}status-approved{% elif ad.Approval_status == 'rejected' %}status-rejected{% else %}status-pending{% endif %}">
+                            {% if ad.Approval_status == 'approved' %}
+                                ✓ Approved
+                            {% elif ad.Approval_status == 'rejected' %}
+                                ✗ Rejected
+                            {% else %}
+                                ⏳ Pending
+                            {% endif %}
+                        </div>
+
+                        <!-- Metadata -->
+                        <div class="ad-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Start:</span>
+                                <span>{{ ad.Start_date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">End:</span>
+                                <span>{{ ad.End_date|date:"M d, Y" }}</span>
+                            </div>
+                            {% if ad.Shop %}
+                                <div class="meta-item">
+                                    <span class="meta-label">Shop:</span>
+                                    <span>Shop #{{ ad.Shop.Shop_no }}</span>
+                                </div>
+                            {% endif %}
+                            {% if ad.Building %}
+                                <div class="meta-item">
+                                    <span class="meta-label">Building:</span>
+                                    <span>{{ ad.Building.Building_name }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="ad-actions">
+                            {% if ad.Approval_status != 'approved' %}
+                                <a href="{% url 'approve_advertisement' ad.id %}" class="btn btn-approve">
+                                    ✓ Approve
+                                </a>
+                            {% else %}
+                                <button class="btn btn-approve" disabled>✓ Approved</button>
+                            {% endif %}
+
+                            {% if ad.Approval_status != 'rejected' %}
+                                <a href="{% url 'reject_advertisement' ad.id %}" class="btn btn-reject">
+                                    ✗ Reject
+                                </a>
+                            {% else %}
+                                <button class="btn btn-reject" disabled>✗ Rejected</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Advertisements Yet</h3>
+            <p>There are no advertisement requests to review at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterByStatus(status) {
+        const cards = document.querySelectorAll('.ad-card');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        // Update active button
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filter cards
+        if (status === 'all') {
+            cards.forEach(card => card.style.display = 'block');
+        } else {
+            cards.forEach(card => {
+                if (card.dataset.status === status) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
+{% endblock %}

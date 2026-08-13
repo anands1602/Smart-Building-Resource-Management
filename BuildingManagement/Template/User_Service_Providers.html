@@ -1,0 +1,380 @@
+<!doctype html>
+{% extends 'userheader.html' %}
+
+
+{% block content %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Providers - {{ building.Building_name }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding-bottom: 2rem;
+    }
+
+    .header-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 0;
+      margin-bottom: 2rem;
+    }
+
+    .header-section h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-section p {
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .provider-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      height: 100%;
+      cursor: pointer;
+      background: white;
+    }
+
+    .provider-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .provider-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 0.5rem;
+    }
+
+    .provider-service {
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .provider-info {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #333;
+      min-width: 100px;
+    }
+
+    .info-value {
+      color: #666;
+    }
+
+    .contact-info {
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8f9ff 100%);
+      border-left: 4px solid #667eea;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-top: 1rem;
+    }
+
+    .contact-info a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contact-info a:hover {
+      text-decoration: underline;
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .provider-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-section h1 {
+        font-size: 1.8rem;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: white;
+      border-radius: 8px;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      color: #ccc;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state-text {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .info-bar {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .provider-count {
+      font-size: 1rem;
+      color: #666;
+    }
+
+    .provider-count strong {
+      font-size: 1.3rem;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .back-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .back-buttons .btn {
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .badge-servicetype {
+      display: inline-block;
+      background-color: #e7f3ff;
+      border: 1px solid #0066cc;
+      border-radius: 4px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      color: #0066cc;
+      margin-top: 0.5rem;
+    }
+
+    .staff-section {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .staff-count {
+      font-size: 2rem;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .section-title {
+      border-left: 4px solid #667eea;
+      padding-left: 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'userhome' %}">
+      <i class="bi bi-building"></i> Building Management
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'Client_Building_View' %}">All Buildings</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div class="header-section">
+  <div class="container">
+    <h1><i class="bi bi-people"></i> Service Providers</h1>
+    <p class="mb-1">{{ building.Building_name }}</p>
+    <p class="text-light-secondary mb-0">
+      <i class="bi bi-geo-alt"></i> {{ building.Building_address }}
+    </p>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+
+  {% if service_providers %}
+    <!-- Info Bar -->
+    <div class="info-bar">
+      <div class="provider-count">
+        <i class="bi bi-list-check"></i>
+        Showing <strong>{{ service_providers.count }}</strong> service provider(s)
+      </div>
+      <div class="back-buttons">
+        <a href="{% url 'Client_Building_View_More' buildid=building.id %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Back to Building Details
+        </a>
+        <a href="{% url 'Client_Building_View' %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-house"></i> All Buildings
+        </a>
+      </div>
+    </div>
+
+    <!-- Service Providers Grid -->
+    <div class="provider-grid">
+      {% for provider in service_providers %}
+        <div class="provider-card">
+          <div class="card-body">
+            <!-- Provider Name -->
+            <div class="provider-name">{{ provider.Servprov_name }}</div>
+
+            <!-- Service Type -->
+            {% if provider.Servicetype %}
+              <div class="badge-servicetype">
+                <i class="bi bi-tag"></i> {{ provider.Servicetype.Servicetype }}
+              </div>
+            {% endif %}
+
+            <hr class="my-2">
+
+            <!-- Contact Person -->
+            <div class="provider-info">
+              <i class="bi bi-person"></i>
+              <span>
+                <strong>Contact:</strong> {{ provider.Contact_person }}
+              </span>
+            </div>
+
+            <!-- Contact Numbers -->
+            <div class="provider-info">
+              <i class="bi bi-telephone"></i>
+              <span>
+                <strong>Phone:</strong>
+                <a href="tel:{{ provider.Contact_no }}">{{ provider.Contact_no }}</a>
+              </span>
+            </div>
+
+            {% if provider.Mobile_no %}
+              <div class="provider-info">
+                <i class="bi bi-phone"></i>
+                <span>
+                  <strong>Mobile:</strong>
+                  <a href="tel:{{ provider.Mobile_no }}">{{ provider.Mobile_no }}</a>
+                </span>
+              </div>
+            {% endif %}
+
+            <!-- Number of Persons -->
+            <div class="provider-info">
+              <i class="bi bi-people"></i>
+              <span>
+                <strong>Team Size:</strong> {{ provider.NoOf_person }} person(s)
+              </span>
+            </div>
+
+            <!-- Monthly Amount -->
+            <div class="provider-info">
+              <i class="bi bi-currency-rupee"></i>
+              <span>
+                <strong>Monthly:</strong> ₹{{ provider.Monthly_amount }}
+              </span>
+            </div>
+
+            <!-- Description -->
+            {% if provider.Description %}
+              <div class="provider-info">
+                <i class="bi bi-info-circle"></i>
+                <span>
+                  <strong>About:</strong> {{ provider.Description|truncatewords:15 }}
+                </span>
+              </div>
+            {% endif %}
+
+            <!-- Contact Information Section -->
+            <div class="contact-info">
+              <strong><i class="bi bi-bank"></i> Banking Details</strong>
+              <div class="mt-2">
+                <div style="margin-bottom: 0.5rem;">
+                  <strong>Account:</strong> {{ provider.Account_no }}
+                </div>
+                <div>
+                  <strong>Bank:</strong> {{ provider.Bank_name }}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <i class="bi bi-inbox"></i>
+      </div>
+      <h3 class="empty-state-text">No Service Providers Available</h3>
+      <p class="text-muted">There are currently no service providers listed for {{ building.Building_name }}.</p>
+      <a href="{% url 'Client_Building_View' %}" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-left"></i> Back to All Buildings
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+  <div class="container text-center text-muted">
+    <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+{% endblock %}
+

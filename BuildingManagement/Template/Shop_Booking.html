@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Shop - {{ shop.Shop_holder_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 2rem;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .form-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .shop-details-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+        }
+
+        .shop-details-card h5 {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .shop-detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .shop-detail-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 150px;
+        }
+
+        .shop-detail-value {
+            color: #333;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit {
+            background-color: #28a745;
+            border-color: #28a745;
+            color: white;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-submit:hover {
+            background-color: #218838;
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-cancel {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: white;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-cancel:hover {
+            background-color: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+
+        .required-note {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-errors {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .errorlist li {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .header-section h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                justify-content: flex-start;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+
+            .shop-detail-row {
+                flex-direction: column;
+            }
+
+            .shop-detail-label {
+                margin-bottom: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'userhome' %}">
+            <i class="bi bi-building"></i> Building Management
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'user_shop_list' buildid=building.id %}">Back to Shops</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="header-section">
+    <div class="container">
+        <h1><i class="bi bi-calendar-check"></i> Book a Shop</h1>
+        <p class="mb-1">{{ building.Building_name }}</p>
+        <p class="text-light mb-0">
+            <i class="bi bi-geo-alt"></i> {{ building.Building_address }}
+        </p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="form-container">
+                <!-- Shop Details Preview -->
+                <div class="shop-details-card">
+                    <h5><i class="bi bi-info-circle"></i> Shop Information</h5>
+                    <div class="shop-detail-row">
+                        <div class="shop-detail-label">Shop Number:</div>
+                        <div class="shop-detail-value"><strong>#{{ shop.Shop_no }}</strong></div>
+                    </div>
+                    <div class="shop-detail-row">
+                        <div class="shop-detail-label">Holder Name:</div>
+                        <div class="shop-detail-value">{{ shop.Shop_holder_name }}</div>
+                    </div>
+                    <div class="shop-detail-row">
+                        <div class="shop-detail-label">Business Type:</div>
+                        <div class="shop-detail-value">{{ shop.Shop_business }}</div>
+                    </div>
+                    <div class="shop-detail-row">
+                        <div class="shop-detail-label">Floor:</div>
+                        <div class="shop-detail-value">{{ shop.Floor_no }}</div>
+                    </div>
+                    <div class="shop-detail-row">
+                        <div class="shop-detail-label">Area:</div>
+                        <div class="shop-detail-value">{{ shop.Shop_area }} | Carpet: {{ shop.Carpet_area }}</div>
+                    </div>
+                    {% if shop.Is_rent %}
+                        <div class="shop-detail-row">
+                            <div class="shop-detail-label">Monthly Rent:</div>
+                            <div class="shop-detail-value" style="color: #28a745; font-weight: bold;">₹{{ shop.Average_rent }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Alert Message -->
+                <div class="alert-info">
+                    <i class="bi bi-info-circle"></i> <strong>Note:</strong> Please fill in all required fields marked with <span class="text-danger">*</span>. We will review your booking request and contact you within 24-48 hours.
+                </div>
+
+                <!-- Booking Form -->
+                <form method="POST" class="booking-form">
+                    {% csrf_token %}
+
+                    <!-- Personal Information Section -->
+                    <h4 class="form-section-title"><i class="bi bi-person"></i> Personal Information</h4>
+
+                    <div class="form-group">
+                        <label for="{{ form.Full_name.id_for_label }}">Full Name <span class="text-danger">*</span></label>
+                        {{ form.Full_name }}
+                        {% if form.Full_name.errors %}
+                            <div class="form-errors">
+                                {% for error in form.Full_name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Email.id_for_label }}">Email Address <span class="text-danger">*</span></label>
+                                {{ form.Email }}
+                                {% if form.Email.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Email.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Contact_no.id_for_label }}">Contact Number <span class="text-danger">*</span></label>
+                                {{ form.Contact_no }}
+                                {% if form.Contact_no.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Contact_no.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Information Section -->
+                    <h4 class="form-section-title"><i class="bi bi-briefcase"></i> Business Information</h4>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Company_name.id_for_label }}">Company Name</label>
+                                {{ form.Company_name }}
+                                {% if form.Company_name.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Company_name.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Business_type.id_for_label }}">Type of Business <span class="text-danger">*</span></label>
+                                {{ form.Business_type }}
+                                {% if form.Business_type.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Business_type.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Dates Section -->
+                    <h4 class="form-section-title"><i class="bi bi-calendar"></i> Booking Dates</h4>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Expected_start_date.id_for_label }}">Expected Start Date <span class="text-danger">*</span></label>
+                                {{ form.Expected_start_date }}
+                                {% if form.Expected_start_date.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Expected_start_date.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.Expected_end_date.id_for_label }}">Expected End Date</label>
+                                {{ form.Expected_end_date }}
+                                {% if form.Expected_end_date.errors %}
+                                    <div class="form-errors">
+                                        {% for error in form.Expected_end_date.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Details Section -->
+                    <h4 class="form-section-title"><i class="bi bi-details"></i> Additional Details</h4>
+
+                    <div class="form-group">
+                        <label for="{{ form.Number_of_employees.id_for_label }}">Number of Employees <span class="text-danger">*</span></label>
+                        {{ form.Number_of_employees }}
+                        {% if form.Number_of_employees.errors %}
+                            <div class="form-errors">
+                                {% for error in form.Number_of_employees.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.Message.id_for_label }}">Message / Additional Requirements</label>
+                        {{ form.Message }}
+                        {% if form.Message.errors %}
+                            <div class="form-errors">
+                                {% for error in form.Message.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- General Form Errors -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> <strong>Error:</strong>
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <a href="{% url 'user_shop_list' buildid=building.id %}" class="btn-cancel">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn-submit">
+                            <i class="bi bi-check-circle"></i> Submit Booking Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar Information -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Booking Information</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">Required Fields</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Full Name</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Email Address</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Contact Number</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Business Type</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Expected Start Date</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Number of Employees</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Process</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="badge bg-primary mb-2">Step 1</div>
+                        <p class="mb-0"><small>Fill in the form with your details</small></p>
+                    </div>
+                    <div class="mb-3">
+                        <div class="badge bg-primary mb-2">Step 2</div>
+                        <p class="mb-0"><small>Submit your booking request</small></p>
+                    </div>
+                    <div class="mb-3">
+                        <div class="badge bg-primary mb-2">Step 3</div>
+                        <p class="mb-0"><small>Wait for admin approval (24-48 hours)</small></p>
+                    </div>
+                    <div>
+                        <div class="badge bg-primary mb-2">Step 4</div>
+                        <p class="mb-0"><small>Receive confirmation & contact</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+    <div class="container text-center text-muted">
+        <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,45 @@
+<html>
+
+{% block header %}
+<head>
+    <body>
+    <div class="col-9  text-right">
+
+
+              <span class="d-inline-block d-lg-none"><a href="#" class="text-white site-menu-toggle js-menu-toggle py-5 text-white"><span class="icon-menu h3 text-white"></span></a></span>
+
+
+
+              <nav class="site-navigation text-right ml-auto d-none d-lg-block" role="navigation">
+                <ul class="site-menu main-menu js-clone-nav ml-auto ">
+                  <li><a href="" class="nav-link">Home</a></li>
+
+                    <a href="#contact-section" class="nav-link">Book Now</a>
+
+                   <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown1" role="button"
+       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+      Resources
+    </a>
+    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+        <a class="dropdown-item" href="">Service Provider</a>
+      <a class="dropdown-item" href="">Advertisement</a>
+      <a class="dropdown-item" href="{% url 'insert_City' %}">Committee</a>
+    </div>
+
+
+  </li>
+
+
+                  <li><a href="{% url 'my_bookings' %}" class="nav-link"> My Bookings</a></li>
+                  <li><a href="blog.html" class="nav-link">Complaints</a></li>
+                  <li class="active"><a href="contact.html" class="nav-link">logout</a></li>
+
+                </ul>
+              </nav>
+            </div>
+  {% endblock header %}
+    </body>
+
+</head>
+</html>

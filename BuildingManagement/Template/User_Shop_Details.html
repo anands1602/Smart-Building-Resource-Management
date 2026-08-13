@@ -1,0 +1,521 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop Details - {{ shop.Shop_holder_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-bottom: 2rem;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-section h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #667eea;
+            padding: 1rem;
+        }
+
+        .card-header h5 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #667eea;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.3rem;
+            margin-top: 1rem;
+        }
+
+        .detail-label:first-child {
+            margin-top: 0;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .detail-value a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .detail-value a:hover {
+            text-decoration: underline;
+        }
+
+        .badge-custom {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .badge-rent-yes {
+            background-color: #d4edda;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .badge-rent-no {
+            background-color: #f8d7da;
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        .facility-badge {
+            display: inline-block;
+            background-color: #e7f3ff;
+            border: 1px solid #0066cc;
+            border-radius: 4px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            color: #0066cc;
+            margin: 0.3rem 0.3rem 0.3rem 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .contact-button {
+            display: inline-block;
+            background-color: #667eea;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s;
+        }
+
+        .contact-button:hover {
+            background-color: #764ba2;
+            color: white;
+            text-decoration: none;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8f9ff 100%);
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlight-box h4 {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .rent-amount {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .back-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .back-buttons .btn {
+            font-size: 0.9rem;
+            padding: 0.6rem 1.2rem;
+        }
+
+        .btn-primary-custom {
+            background-color: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: #764ba2;
+            border-color: #764ba2;
+            color: white;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .summary-item h6 {
+            color: #667eea;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .summary-item .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .divider {
+            margin: 1.5rem 0;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'userhome' %}">
+            <i class="bi bi-building"></i> Building Management
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'Client_Building_View' %}">All Buildings</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="header-section">
+    <div class="container">
+        <h1>
+            <i class="bi bi-shop"></i> Shop #{{ shop.Shop_no }}
+        </h1>
+        <p class="mb-0">{{ shop.Shop_holder_name }}</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+
+    <!-- Back Buttons -->
+    <div class="back-buttons">
+        <a href="{% url 'user_shop_list' buildid=shop.Building.id %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Shop List
+        </a>
+        <a href="{% url 'Client_Building_View' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-house"></i> All Buildings
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Left Column - Main Details -->
+        <div class="col-lg-8">
+
+            <!-- Quick Summary Box -->
+            <div class="highlight-box">
+                <h4><i class="bi bi-lightning"></i> Quick Summary</h4>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <h6>Shop Number</h6>
+                        <div class="value">#{{ shop.Shop_no }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <h6>Floor</h6>
+                        <div class="value">{{ shop.Floor_no }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <h6>Business</h6>
+                        <div class="value" style="font-size: 1rem;">{{ shop.Shop_business|truncatewords:2 }}</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Building Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-building"></i> Building Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="detail-label">Building Name</div>
+                    <div class="detail-value">
+                        {% if shop.Building %}
+                            <strong>{{ shop.Building.Building_name }}</strong>
+                        {% else %}
+                            <span class="text-muted">Not assigned</span>
+                        {% endif %}
+                    </div>
+
+                    {% if shop.Building.Building_address %}
+                        <div class="detail-label">Address</div>
+                        <div class="detail-value">
+                            <i class="bi bi-geo-alt"></i> {{ shop.Building.Building_address }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Shop Holder Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-person-circle"></i> Shop Holder</h5>
+                </div>
+                <div class="card-body">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">{{ shop.Shop_holder_name }}</div>
+
+                    <div class="detail-label">Contact Number</div>
+                    <div class="detail-value">
+                        <i class="bi bi-telephone"></i>
+                        <a href="tel:{{ shop.Holder_contactno }}">{{ shop.Holder_contactno }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shop Owner Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-key"></i> Shop Owner</h5>
+                </div>
+                <div class="card-body">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">{{ shop.Shopowner_name }}</div>
+
+                    <div class="detail-label">Contact Number</div>
+                    <div class="detail-value">
+                        <i class="bi bi-telephone"></i>
+                        <a href="tel:{{ shop.Owner_contactno }}">{{ shop.Owner_contactno }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area & Space Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-rulers"></i> Area & Space</h5>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div>
+                            <div class="detail-label">Shop Area</div>
+                            <div class="detail-value">{{ shop.Shop_area }}</div>
+                        </div>
+                        <div>
+                            <div class="detail-label">Carpet Area</div>
+                            <div class="detail-value">{{ shop.Carpet_area }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rental Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-coin"></i> Rental Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="detail-label">Available for Rent</div>
+                    <div class="detail-value">
+                        {% if shop.Is_rent %}
+                            <span class="badge-custom badge-rent-yes">
+                                <i class="bi bi-check-circle"></i> Yes, Available for Rent
+                            </span>
+                        {% else %}
+                            <span class="badge-custom badge-rent-no">
+                                <i class="bi bi-x-circle"></i> Not Available for Rent
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if shop.Is_rent %}
+                        <div class="detail-label">Monthly Rent Amount</div>
+                        <div class="detail-value">
+                            <span class="rent-amount">₹{{ shop.Average_rent }}</span>
+                            <small class="text-muted"> per month</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Facilities Card -->
+            {% if shop.facilities.all %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-gem"></i> Available Facilities</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for facility in shop.facilities.all %}
+                            <span class="facility-badge">
+                                <i class="bi bi-check-circle-fill"></i> {{ facility.Facility }}
+                            </span>
+                        {% empty %}
+                            <div class="text-muted">No facilities available</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Right Column - Contact & Summary -->
+        <div class="col-lg-4">
+
+            <!-- Quick Contact Card -->
+            <div class="card mb-3" style="position: sticky; top: 1rem;">
+                <div class="card-header">
+                    <h5><i class="bi bi-telephone-fill"></i> Quick Contact</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-2">
+                            <i class="bi bi-person-circle"></i> Shop Holder
+                        </small>
+                        <a href="tel:{{ shop.Holder_contactno }}" class="contact-button" style="width: 100%; text-align: center;">
+                            <i class="bi bi-telephone"></i> {{ shop.Holder_contactno }}
+                        </a>
+                    </div>
+
+                    <div>
+                        <small class="text-muted d-block mb-2">
+                            <i class="bi bi-key"></i> Shop Owner
+                        </small>
+                        <a href="tel:{{ shop.Owner_contactno }}" class="contact-button" style="width: 100%; text-align: center;">
+                            <i class="bi bi-telephone"></i> {{ shop.Owner_contactno }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up"></i> Shop Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Shop Number</h6>
+                            <h3 class="mb-0" style="color: #667eea;">#{{ shop.Shop_no }}</h3>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Floor</h6>
+                            <h3 class="mb-0">{{ shop.Floor_no }}</h3>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Facilities</h6>
+                            <h3 class="mb-0">{{ shop.facilities.count }}</h3>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted mb-1">Rent Status</h6>
+                            <h3 class="mb-0">
+                                {% if shop.Is_rent %}
+                                    <i class="bi bi-check-circle text-success"></i>
+                                {% else %}
+                                    <i class="bi bi-x-circle text-danger"></i>
+                                {% endif %}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-info-circle"></i> Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-lock"></i> This is a read-only view. For more information, please contact the shop holder using the phone number provided above.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+    <div class="container text-center text-muted">
+        <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

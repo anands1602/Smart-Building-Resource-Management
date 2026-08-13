@@ -1,0 +1,171 @@
+<!doctype html>
+{% extends 'shopheader.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Committee</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Building Management</a>
+    <div class="ms-auto">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'insert_committee' %}">New Committee</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  {% if messages %}
+    <div class="row">
+      <div class="col-md-12">
+        {% for message in messages %}
+          <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row">
+    <div class="col-md-6">
+      <h4 class="mb-3">{% if edit_id %}Edit{% else %}New{% endif %} Committee</h4>
+
+      {% if f.non_field_errors %}
+        <div class="alert alert-danger">{{ f.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ form_action }}">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Committee Name</label>
+          {{ f.Committee_name|safe }}
+          {% if f.Committee_name.errors %}<div class="text-danger small mt-1">{{ f.Committee_name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Building</label>
+          {{ f.Building|safe }}
+          {% if f.Building.errors %}<div class="text-danger small mt-1">{{ f.Building.errors }}</div>{% endif %}
+        </div>
+
+        <h6 class="mt-4 mb-3 fw-bold">Committee Members</h6>
+
+        <div class="mb-3">
+          <label class="form-label">President</label>
+          {{ f.President|safe }}
+          {% if f.President.errors %}<div class="text-danger small mt-1">{{ f.President.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Vice President</label>
+          {{ f.Vice_president|safe }}
+          {% if f.Vice_president.errors %}<div class="text-danger small mt-1">{{ f.Vice_president.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Secretary</label>
+          {{ f.Secretary|safe }}
+          {% if f.Secretary.errors %}<div class="text-danger small mt-1">{{ f.Secretary.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Joint Secretary</label>
+          {{ f.Joint_secretary|safe }}
+          {% if f.Joint_secretary.errors %}<div class="text-danger small mt-1">{{ f.Joint_secretary.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Treasurer</label>
+          {{ f.Treasurer|safe }}
+          {% if f.Treasurer.errors %}<div class="text-danger small mt-1">{{ f.Treasurer.errors }}</div>{% endif %}
+        </div>
+
+        <h6 class="mt-4 mb-3 fw-bold">Directors</h6>
+
+        <div class="mb-3">
+          <label class="form-label">Director 1</label>
+          {{ f.Director1|safe }}
+          {% if f.Director1.errors %}<div class="text-danger small mt-1">{{ f.Director1.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Director 2</label>
+          {{ f.Director2|safe }}
+          {% if f.Director2.errors %}<div class="text-danger small mt-1">{{ f.Director2.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Director 3</label>
+          {{ f.Director3|safe }}
+          {% if f.Director3.errors %}<div class="text-danger small mt-1">{{ f.Director3.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Director 4</label>
+          {{ f.Director4|safe }}
+          {% if f.Director4.errors %}<div class="text-danger small mt-1">{{ f.Director4.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Director 5</label>
+          {{ f.Director5|safe }}
+          {% if f.Director5.errors %}<div class="text-danger small mt-1">{{ f.Director5.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a href="{% url 'insert_committee' %}" class="btn btn-secondary ms-2">Reset</a>
+        </div>
+      </form>
+
+    </div>
+
+    <div class="col-md-6">
+      <h4 class="mb-4">Committee List</h4>
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 25%;">Committee Name</th>
+              <th style="width: 25%;">Building</th>
+              <th style="width: 20%;">President</th>
+              <th style="width: 30%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for committee in list %}
+              <tr>
+                <td>{{ committee.Committee_name }}</td>
+                <td>{% if committee.Building %}{{ committee.Building.Building_name }}{% else %}-{% endif %}</td>
+                <td>{{ committee.President }}</td>
+                <td>
+                  <a class="btn btn-sm btn-outline-secondary me-2" href="{% url 'edit_committee' committee_id=committee.id %}">Edit</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_committee' committee_id=committee.id %}" onclick="return confirm('Delete this committee?');">Delete</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-4">No committees found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+</body>
+</html>
+

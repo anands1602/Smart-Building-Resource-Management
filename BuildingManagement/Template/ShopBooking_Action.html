@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if action == 'approve' %}Approve{% elif action == 'reject' %}Reject{% else %}Cancel{% endif %} Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .header-section {
+            {% if action == 'approve' %}
+                background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            {% elif action == 'reject' %}
+                background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            {% else %}
+                background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            {% endif %}
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .approve-icon { color: #28a745; }
+        .reject-icon { color: #dc3545; }
+        .cancel-icon { color: #ffc107; }
+
+        .booking-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+
+        .booking-info h6 {
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+            color: #333;
+        }
+
+        .booking-detail {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .booking-detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .booking-detail-value {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 0.75rem;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-buttons button,
+        .action-buttons a {
+            flex: 1;
+            padding: 0.75rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .booking-detail {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'shophome' %}">
+            <i class="bi bi-building"></i> Building Management
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'shopbooking_list' %}">Back to List</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Header -->
+<div class="header-section">
+    <div class="container-fluid">
+        {% if action == 'approve' %}
+            <h1><i class="bi bi-check-circle"></i> Approve Booking</h1>
+            <p class="mb-0">Confirm approval of this shop booking request</p>
+        {% elif action == 'reject' %}
+            <h1><i class="bi bi-x-circle"></i> Reject Booking</h1>
+            <p class="mb-0">Decline this shop booking request</p>
+        {% else %}
+            <h1><i class="bi bi-slash-circle"></i> Cancel Booking</h1>
+            <p class="mb-0">Cancel this shop booking</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Action Icon -->
+            <div class="action-card">
+                <div class="action-icon">
+                    {% if action == 'approve' %}
+                        <i class="bi bi-check-circle approve-icon"></i>
+                    {% elif action == 'reject' %}
+                        <i class="bi bi-x-circle reject-icon"></i>
+                    {% else %}
+                        <i class="bi bi-slash-circle cancel-icon"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Booking Information -->
+                <div class="booking-info">
+                    <h6><i class="bi bi-info-circle"></i> Booking Information</h6>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Booking Ref:</div>
+                        <div class="booking-detail-value"><strong>{{ booking_reference }}</strong></div>
+                    </div>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Customer:</div>
+                        <div class="booking-detail-value">{{ booking.Full_name }}</div>
+                    </div>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Shop:</div>
+                        <div class="booking-detail-value">#{{ booking.Shop.Shop_no }} - {{ booking.Shop.Shop_holder_name }}</div>
+                    </div>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Building:</div>
+                        <div class="booking-detail-value">{{ booking.Building.Building_name }}</div>
+                    </div>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Business:</div>
+                        <div class="booking-detail-value">{{ booking.Business_type }}</div>
+                    </div>
+                    <div class="booking-detail">
+                        <div class="booking-detail-label">Start Date:</div>
+                        <div class="booking-detail-value">{{ booking.Expected_start_date|date:'d M, Y' }}</div>
+                    </div>
+                </div>
+
+                <!-- Action Form -->
+                <form method="POST" class="action-form">
+                    {% csrf_token %}
+
+                    {% if action == 'approve' %}
+                        <div class="form-group">
+                            <label for="admin_notes"><i class="bi bi-pencil"></i> Approval Notes (Optional)</label>
+                            <textarea name="admin_notes" id="admin_notes" class="form-control" rows="4" placeholder="Enter any approval notes or conditions..."></textarea>
+                        </div>
+                    {% elif action == 'reject' %}
+                        <div class="form-group">
+                            <label for="reason"><i class="bi bi-exclamation-circle"></i> Rejection Reason <span style="color: #dc3545;">*</span></label>
+                            <textarea name="reason" id="reason" class="form-control" rows="4" placeholder="Please provide a reason for rejection..." required></textarea>
+                        </div>
+                    {% else %}
+                        <div class="form-group">
+                            <label for="reason"><i class="bi bi-exclamation-circle"></i> Cancellation Reason <span style="color: #ffc107;">*</span></label>
+                            <textarea name="reason" id="reason" class="form-control" rows="4" placeholder="Please provide a reason for cancellation..." required></textarea>
+                        </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <a href="{% url 'shopbooking_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x"></i> Cancel
+                        </a>
+                        {% if action == 'approve' %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Confirm Approval
+                            </button>
+                        {% elif action == 'reject' %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Confirm Rejection
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-slash-circle"></i> Confirm Cancellation
+                            </button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-light mt-5 py-4">
+    <div class="container-fluid text-center text-muted">
+        <p class="mb-0">&copy; 2024 Building Management System. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

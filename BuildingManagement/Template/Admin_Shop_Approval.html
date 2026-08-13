@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Approval Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background: #f5f7fb; font-family: 'Segoe UI', sans-serif; }
+
+        .page-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0b5ed7 100%);
+            color: #fff;
+            padding: 2.5rem 0 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        }
+        .page-header .icon-circle {
+            width: 60px; height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.7rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .summary-card {
+            border: 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            transition: transform 0.15s;
+        }
+        .summary-card:hover { transform: translateY(-2px); }
+
+        .card-main {
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+        }
+        .card-main .card-header {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-bottom: 2px solid #dee2e6;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1rem 1.5rem;
+        }
+
+        .table thead th {
+            background: #f1f3f5;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6c757d;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table td { font-size: 0.92rem; vertical-align: middle; }
+
+        .badge-pending  { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+        .badge-approved { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        .badge-rejected { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #198754, #157347);
+            border: none; color: #fff;
+            padding: 0.35rem 0.9rem;
+            border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-approve:hover { opacity: 0.85; color: #fff; }
+
+        .btn-reject {
+            background: #fff;
+            border: 1.5px solid #dc3545; color: #dc3545;
+            padding: 0.35rem 0.9rem;
+            border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-reject:hover { background: #dc3545; color: #fff; }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="page-header text-center">
+    <div class="container">
+        <div class="icon-circle mx-auto">
+            <i class="bi bi-shop-window"></i>
+        </div>
+        <h3 class="mb-1 fw-bold">Shop Approval Management</h3>
+        {% if current_building %}
+            <p class="mb-1 opacity-75">Showing shops for building: <strong>{{ current_building.Building_name }}</strong></p>
+            <a href="{% url 'building_approval_list' %}" class="btn btn-sm btn-light mt-1">Back to Buildings</a>
+        {% else %}
+            <p class="mb-0 opacity-75">Review shops created by shop admin and approve or reject them.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- ── Summary Cards ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center p-3">
+                <div class="fs-2 fw-bold text-primary">{{ list|length }}</div>
+                <div class="text-muted small">Total Shops</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center p-3">
+                <div class="fs-2 fw-bold text-warning">
+                    {% with pending_count=0 %}
+                        {% for i in list %}{% if i.Status != 'approved' and i.Status != 'rejected' %}{% with pending_count=pending_count|add:1 %}{% endwith %}{% endif %}
+                    {% endfor %}
+                    {% endwith %}
+                    {{ list|length }}
+                </div>
+                <div class="text-muted small">Pending</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center p-3">
+                <div class="fs-2 fw-bold text-success">
+                    {% with approved_count=0 %}
+                        {% for i in list %}{% if i.Status == 'approved' %}{% with approved_count=approved_count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+                        {{ approved_count }}
+                    {% endwith %}
+                </div>
+                <div class="text-muted small">Approved</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card summary-card text-center p-3">
+                <div class="fs-2 fw-bold text-danger">
+                    {% for i in list %}{% if i.Status == 'rejected' %}✗{% endif %}{% endfor %}
+                </div>
+                <div class="text-muted small">Rejected</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Main Table ── -->
+    <div class="card card-main">
+        <div class="card-header d-flex align-items-center gap-2">
+            <i class="bi bi-table text-primary"></i>
+            <span class="fw-semibold">All Shops</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Shop No</th>
+                        <th>Shop Holder</th>
+                        <th>Business</th>
+                        <th>Building</th>
+                        <th>Floor</th>
+                        <th>Area</th>
+                        <th>Holder Contact</th>
+                        <th>Owner</th>
+                        <th>Owner Contact</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for i in list %}
+                        <tr>
+                            <td class="text-muted">{{ forloop.counter }}</td>
+                            <td><span class="badge bg-secondary">{{ i.Shop_no }}</span></td>
+                            <td>
+                                <div class="fw-semibold">{{ i.Shop_holder_name }}</div>
+                                <div class="text-muted" style="font-size:0.78rem;">{{ i.Shop_area }}</div>
+                            </td>
+                            <td>{{ i.Shop_business }}</td>
+                            <td>
+                                {% if i.Building %}
+                                    <i class="bi bi-building me-1 text-primary"></i>{{ i.Building.Building_name }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ i.Floor_no }}</td>
+                            <td>{{ i.Carpet_area }}</td>
+                            <td>{{ i.Holder_contactno }}</td>
+                            <td>{{ i.Shopowner_name }}</td>
+                            <td>{{ i.Owner_contactno }}</td>
+                            <td>
+                                {% if i.Status == 'approved' %}
+                                    <span class="badge badge-approved px-2 py-1">
+                                        <i class="bi bi-check-circle me-1"></i>Approved
+                                    </span>
+                                {% elif i.Status == 'rejected' %}
+                                    <span class="badge badge-rejected px-2 py-1">
+                                        <i class="bi bi-x-circle me-1"></i>Rejected
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-pending px-2 py-1">
+                                        <i class="bi bi-clock me-1"></i>Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if i.Status == 'approved' %}
+                                    <button type="button" class="btn btn-approve me-1" disabled>
+                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                    </button>
+                                {% else %}
+                                    <a href="{% url 'approve_shop' i.id %}"
+                                       class="btn btn-approve me-1"
+                                       onclick="return confirm('Approve shop \'{{ i.Shop_holder_name }}\'?')">
+                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                    </a>
+                                {% endif %}
+
+                                {% if i.Status == 'rejected' %}
+                                    <button type="button" class="btn btn-reject" disabled>
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </button>
+                                {% else %}
+                                    <a href="{% url 'reject_shop' i.id %}"
+                                       class="btn btn-reject"
+                                       onclick="return confirm('Reject shop \'{{ i.Shop_holder_name }}\'? This cannot be undone.')">
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="12" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No shop records found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

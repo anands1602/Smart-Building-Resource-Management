@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+{% extends 'userheader.html' %}
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bookings - {{ building.Building_name }}</title>
+</head>
+
+{% block content %}
+<div class="site-section py-5" style="background-color: #f8f9ff;">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h2 class="display-5" style="font-weight:700;">My Bookings</h2>
+            <p class="text-muted">{{ building.Building_name }}</p>
+          </div>
+          <a href="{% url 'Client_Building_View' %}" class="btn btn-outline-secondary">
+            <i class="fa fa-arrow-left"></i> Back to Buildings
+          </a>
+        </div>
+        <hr>
+      </div>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="row">
+      <div class="col-12">
+        {% if bookings %}
+        <div class="table-responsive">
+          <table class="table table-hover table-striped">
+            <thead class="table-light">
+              <tr>
+                <th>Shop No.</th>
+                <th>Shop Holder</th>
+                <th>Business Type</th>
+                <th>Status</th>
+                <th>Booking Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for booking in bookings %}
+              <tr>
+                <td>
+                  <strong>{{ booking.Shop.Shop_no }}</strong>
+                </td>
+                <td>
+                  {{ booking.Shop.Shop_holder_name }}
+                </td>
+                <td>
+                  <span class="badge badge-info">{{ booking.Shop.Shop_business }}</span>
+                </td>
+                <td>
+                  {% if booking.Status == 'approved' %}
+                    <span class="badge badge-success">Approved</span>
+                  {% elif booking.Status == 'pending' %}
+                    <span class="badge badge-warning">Pending</span>
+                  {% elif booking.Status == 'rejected' %}
+                    <span class="badge badge-danger">Rejected</span>
+                  {% elif booking.Status == 'cancelled' %}
+                    <span class="badge badge-secondary">Cancelled</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ booking.created_at|date:"M d, Y" }}
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a href="{% url 'booking_confirmation' booking.id %}" class="btn btn-outline-primary" title="View Details">
+                      <i class="fa fa-eye"></i> View
+                    </a>
+                    {% if booking.Status == 'pending' %}
+                    <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-outline-danger" title="Cancel Booking">
+                      <i class="fa fa-trash"></i> Cancel
+                    </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+          <h4 class="alert-heading">No Bookings Found</h4>
+          <p>You don't have any bookings for <strong>{{ building.Building_name }}</strong>.</p>
+          <a href="{% url 'user_shop_list' building.id %}" class="btn btn-primary btn-sm">
+            <i class="fa fa-plus"></i> Browse & Book Shops
+          </a>
+          <hr>
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+    {% if bookings %}
+    <div class="row mt-5 pt-4 border-top">
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+          <div class="card-body text-center">
+            <h5 class="card-title">Total Bookings</h5>
+            <h2 class="text-primary">{{ bookings|length }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+          <div class="card-body text-center">
+            <h5 class="card-title">Pending</h5>
+            <h2 class="text-warning">
+              {% with pending_count=bookings|dictsort:"Status"|length %}
+                {{ pending_count }}
+              {% endwith %}
+            </h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+          <div class="card-body text-center">
+            <h5 class="card-title">Approved</h5>
+            <h2 class="text-success">
+              {% with approved_count=bookings|dictsort:"Status"|length %}
+                {{ approved_count }}
+              {% endwith %}
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Additional Info Section -->
+<div class="site-section bg-light py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6 mx-auto text-center">
+        <h3 class="mb-3">Need Help?</h3>
+        <p class="text-muted mb-4">If you have any questions about your bookings or need assistance, please contact us.</p>
+        <div class="row">
+          <div class="col-6 mb-2">
+            <a href="{% url 'Client_Building_View_More'  %}" class="btn btn-primary btn-block">
+              Building Details
+            </a>
+          </div>
+          <div class="col-6 mb-2">
+            <a href="{% url 'user_shop_list' building.id %}" class="btn btn-secondary btn-block">
+              Available Shops
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+</html>
+

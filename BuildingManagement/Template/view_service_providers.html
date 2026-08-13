@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+{% extends 'userheader.html' %}
+
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Providers</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+  <div class="col-md-10 mx-auto">
+      <h4 class="mb-4 text-primary">Service Providers List</h4>
+
+      <div class="table-responsive shadow-sm rounded">
+        <table class="table table-striped table-bordered table-hover align-middle">
+          <thead class="table-primary">
+            <tr>
+              <th>Provider Name</th>
+              <th>Contact Person</th>
+              <th>Contact No</th>
+              <th>Building</th>
+              <th>Service Type</th>
+              <th>Monthly Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for provider in list %}
+            <tr>
+              <td>{{ provider.Servprov_name }}</td>
+              <td>{{ provider.Contact_person }}</td>
+              <td>{{ provider.Contact_no }}</td>
+              <td>{% if provider.Building %}{{ provider.Building.Building_name }}{% else %}-{% endif %}</td>
+              <td>
+                {% if provider.Servicetype %}
+                  <span class="badge bg-info text-dark">{{ provider.Servicetype }}</span>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>{{ provider.Monthly_amount }}</td>
+
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">No service providers found.</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS (optional for dropdowns, modals, etc.) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% endblock %}

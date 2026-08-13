@@ -1,0 +1,190 @@
+<!doctype html>
+{% extends 'shopheader.html' %}
+{% load static %}
+
+{% block content %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Occupied Shops</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .facilities-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .facility-badge {
+      display: inline-block;
+      background-color: #e7f3ff;
+      border: 1px solid #0066cc;
+      border-radius: 4px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.85rem;
+      color: #0066cc;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Building Management</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="row">
+    <div class="col-md-5">
+      <h4 class="mb-3">Add / Edit Shop</h4>
+
+      {% if f.non_field_errors %}
+        <div class="alert alert-danger">{{ f.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" action="{% if edit_id %}{% url 'edit_Occup_Shop' shopid=edit_id %}{% else %}{% url 'insert_Occup_Shop' %}{% endif %}">
+        {% csrf_token %}
+
+        <div class="mb-2">
+          <label class="form-label">Building</label>
+          {{ f.Building }}
+          {% if f.Building.errors %}<div class="text-danger small">{{ f.Building.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Floor No</label>
+          {{ f.Floor_no }}
+          {% if f.Floor_no.errors %}<div class="text-danger small">{{ f.Floor_no.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Shop Holder Name</label>
+          {{ f.Shop_holder_name }}
+          {% if f.Shop_holder_name.errors %}<div class="text-danger small">{{ f.Shop_holder_name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Business</label>
+          {{ f.Shop_business }}
+          {% if f.Shop_business.errors %}<div class="text-danger small">{{ f.Shop_business.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Holder Contact No</label>
+          {{ f.Holder_contactno }}
+          {% if f.Holder_contactno.errors %}<div class="text-danger small">{{ f.Holder_contactno.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Shop Owner Name</label>
+          {{ f.Shopowner_name }}
+          {% if f.Shopowner_name.errors %}<div class="text-danger small">{{ f.Shopowner_name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Owner Contact No</label>
+          {{ f.Owner_contactno }}
+          {% if f.Owner_contactno.errors %}<div class="text-danger small">{{ f.Owner_contactno.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Shop Area</label>
+          {{ f.Shop_area }}
+          {% if f.Shop_area.errors %}<div class="text-danger small">{{ f.Shop_area.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Carpet Area(Sqft)</label>
+          {{ f.Carpet_area }}
+          {% if f.Carpet_area.errors %}<div class="text-danger small">{{ f.Carpet_area.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2 form-check form-switch">
+          {{ f.Is_rent }} <label class="form-check-label">Is Rent</label>
+          {% if f.Is_rent.errors %}<div class="text-danger small">{{ f.Is_rent.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Average Rent</label>
+          {{ f.Average_rent }}
+          {% if f.Average_rent.errors %}<div class="text-danger small">{{ f.Average_rent.errors }}</div>{% endif %}
+        </div>
+
+        <div class="mb-2">
+  <label class="form-label">Facilities</label>
+  <div class="border p-2 rounded">
+    {{ f.facilities }}
+  </div>
+  {% if f.facilities.errors %}
+    <div class="text-danger small">{{ f.facilities.errors }}</div>
+  {% endif %}
+</div>
+
+
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+
+    </div>
+
+    <div class="col-md-7">
+      <h4 class="mb-3">Occupied Shops</h4>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered table-sm">
+          <thead class="table-light">
+            <tr>
+              <th>Shop No</th>
+              <th>Holder</th>
+              <th>Business</th>
+              <th>Building</th>
+              <th>Floor</th>
+              <th>Rent</th>
+              <th>Facilities</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for shop in list %}
+            <tr>
+              <td>{{ shop.Shop_no }}</td>
+              <td>{{ shop.Shop_holder_name }}</td>
+              <td>{{ shop.Shop_business }}</td>
+              <td>{% if shop.Building %}{{ shop.Building.Building_name }}{% else %}-{% endif %}</td>
+              <td>{{ shop.Floor_no }}</td>
+              <td>{% if shop.Is_rent %}Yes{% else %}No{% endif %}</td>
+              <td>
+                <div class="facilities-list">
+                  {% for obj in shop.facilities.all %}
+                    <span class="facility-badge">{{ obj.Facility }}</span>
+                  {% empty %}
+                    <span class="text-muted">-</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                <a href="{% url 'shop_details' shopid=shop.id %}" class="btn btn-sm btn-outline-info" title="View Details">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'edit_Occup_Shop' shopid=shop.id %}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'delete_Occup_Shop' shopid=shop.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this shop?');" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center">No shops found.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+</body>
+</html>
